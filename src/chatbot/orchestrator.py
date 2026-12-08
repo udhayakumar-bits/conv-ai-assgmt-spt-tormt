@@ -13,6 +13,8 @@ from src.chatbot.response_generator import (
     generate_clarification
 )
 
+from src.common.contracts import BackendRequest
+
 
 def process_message(state: ConversationState, user_message: str) -> dict:
     """
@@ -78,16 +80,23 @@ def process_message(state: ConversationState, user_message: str) -> dict:
             "state": state.get_state()
         }
 
-    # 8. All required information is available
+    # Prepare structured request for backend
+    
+    backend_request: BackendRequest = {
+        "intent": state.current_intent,
+        "entities": state.entities.copy()
+    }
+    
     response = (
         "I have all the required information. "
         "Let me check the details before proceeding."
     )
-
+    
     state.add_message("assistant", response)
-
+    
     return {
         "status": "ready_for_backend",
         "response": response,
+        "backend_request": backend_request,
         "state": state.get_state()
     }

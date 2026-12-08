@@ -91,3 +91,22 @@ def generate_clarification(missing_entities):
         next_entity,
         f"Could you provide {next_entity}?"
     )
+
+def generate_backend_response(backend_response):
+    status = backend_response.get("status")
+    message = backend_response.get("message", "")
+
+    if status == "success":
+        return f"✅ {message}"
+
+    elif status == "conflict":
+        return f"⚠️ {message}"
+
+    elif status == "not_found":
+        return f"❌ {message}"
+
+    elif status == "needs_clarification":
+        return f"ℹ️ {message}"
+
+    else:
+        return "Something went wrong. Please try again."
