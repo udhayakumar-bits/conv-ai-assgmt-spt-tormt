@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+from src.chatbot.date_normalizer import normalize_datetime
 from src.chatbot.intent_handler import identify_intent
 from src.chatbot.entity_extraction import extract_entities
 from src.chatbot.conversation_state import ConversationState
@@ -83,3 +85,72 @@ def test_backend_conflict_response():
     })
 
     assert "Ground 1 is already booked" in result
+
+# Test 7: Date and time normalization in a single message
+def test_date_time_normalization_single_message():
+    state = ConversationState()
+
+    result = process_message(
+        state,
+        "Schedule a match between Team A and Team B "
+        "tomorrow at 10 AM on Ground 1"
+    )
+
+    entities = result["backend_request"]["entities"]
+
+    expected_datetime = normalize_datetime(
+        "tomorrow",
+        "10 AM"
+    )
+
+    assert entities["normalized_start_time"] == expected_datetime
+
+
+# Test 8: Date and time normalization across multiple messages
+def test_date_time_normalization_multi_turn():
+    state = ConversationState()
+
+    messages = [
+        "Schedule a match between Team A and Team B",
+        "Tomorrow",
+        "10 AM",
+        "Ground 1"
+    ]
+
+    result = None
+
+    for message in messages:
+        result = process_message(state, message)
+
+    entities = result["backend_request"]["entities"]
+
+    expected_datetime = normalize_datetime(
+        "tomorrow",
+        "10 AM"
+    )
+
+    assert entities["normalized_start_time"] == expected_datetime
+
+
+# Test 9: Month-name date normalization
+def test_month_name_date_normalization():
+    result = normalize_datetime(
+        "15 December",
+        "10 AM",
+        date(2026, 12, 8)
+    )
+
+    assert result.year == 2026
+    assert result.month == 12
+    assert result.day == 15
+    assert result.hour == 10
+
+
+# Test 10: Invalid date and time handling
+def test_invalid_date_time_normalization():
+    result = normalize_datetime(
+        "invalid date",
+        "invalid time"
+    )
+
+    assert result is None

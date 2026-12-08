@@ -1,4 +1,4 @@
-from typing import TypedDict, Any
+from typing import TypedDict, Any, Literal
 
 
 # --------------------------------
@@ -6,6 +6,10 @@ from typing import TypedDict, Any
 # --------------------------------
 
 class BackendRequest(TypedDict):
+    """
+    Request sent from chatbot to scheduling backend.
+    """
+
     intent: str
     entities: dict[str, Any]
 
@@ -15,6 +19,24 @@ class BackendRequest(TypedDict):
 # --------------------------------
 
 class BackendResponse(TypedDict):
-    status: str
+    """
+    Standard response returned by the backend.
+
+    Supported statuses:
+    - success
+    - conflict
+    - error
+    - not_found
+    - invalid
+    """
+
+    status: Literal[
+        "success",
+        "conflict",
+        "error",
+        "not_found",
+        "invalid"
+    ]
+
     message: str
     data: dict[str, Any]
