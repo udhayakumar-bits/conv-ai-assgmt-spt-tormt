@@ -1,14 +1,54 @@
-"""In-memory state for multi-turn conversations."""
-from dataclasses import dataclass, field
-@dataclass
+"""
+Conversation state management.
+
+Maintains information across multiple messages
+during a conversation.
+"""
+
+
 class ConversationState:
-    current_intent: str | None = None
-    entities: dict = field(default_factory=dict)
-    last_user_message: str | None = None
-    def update(self, intent=None, entities=None, last_user_message=None):
-        if intent and intent != "UNKNOWN": self.current_intent = intent
-        if entities: self.entities.update(entities)
-        if last_user_message is not None: self.last_user_message = last_user_message
-    def clear(self):
-        self.current_intent, self.last_user_message = None, None
-        self.entities.clear()
+
+    def __init__(self):
+
+        self.current_intent = None
+
+        self.entities = {}
+
+        self.missing_entities = []
+
+        self.conversation_history = []
+
+    def update_intent(self, intent):
+
+        self.current_intent = intent
+
+    def update_entities(self, new_entities):
+
+        self.entities.update(new_entities)
+
+    def update_missing_entities(self, missing):
+
+        self.missing_entities = missing
+
+    def add_message(self, role, message):
+
+        self.conversation_history.append({
+            "role": role,
+            "message": message
+        })
+
+    def get_state(self):
+
+        return {
+            "intent": self.current_intent,
+            "entities": self.entities,
+            "missing_entities": self.missing_entities,
+            "history": self.conversation_history
+        }
+
+    def reset(self):
+
+        self.current_intent = None
+        self.entities = {}
+        self.missing_entities = []
+        self.conversation_history = []
