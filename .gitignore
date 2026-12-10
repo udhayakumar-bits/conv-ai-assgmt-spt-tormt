@@ -1,1 +1,33 @@
-__pycache__/\n*.py[cod]\n.pytest_cache/\n.venv/\nvenv/\n.env\ndata/*.db\n
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+.env.*
+
+# Local databases
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
