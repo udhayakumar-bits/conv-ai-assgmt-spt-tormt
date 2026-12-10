@@ -2,34 +2,29 @@
 NLU entry point used by the dialogue layer.
 
 NLU_MODE=rules (default) uses the offline rule-based extractor.
-NLU_MODE=llm asks Gemini (gemini-3.6-flash, thinking_level LOW) to pick
-one tool and fill its arguments (function calling). The model only
-extracts intent and entities; it never produces facts and never sees
-tool results.
+NLU_MODE=llm asks the local model (Qwen2.5-7B-Instruct, 4-bit GGUF) for
+the intent and entities as JSON constrained to a schema, so the output
+always parses. The model only extracts intent and entities; it never
+produces facts and never sees tool results.
 
-The rules are used whenever the LLM cannot give a usable answer:
-no API key, timeout or API error, no function call, an unknown or
-out-of-scope function, or arguments that fail validation. Gemini returns
-no confidence score, so "low confidence" means one of those cases.
+The rules are used whenever the model cannot give a usable answer: it
+cannot be loaded, the intent is UNKNOWN, or the values fail validation
+(an unknown team or pitch, a wrong type, an argument the intent does not
+take). A small local model gives no confidence score, so "low
+confidence" means one of those cases.
 """
 
 import json
 import logging
 import os
 
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-except ImportError:  # python-dotenv is optional; plain environment still works
-    pass
-
 from src.db.repo import PITCHES, TEAMS
+from src.llm import client
 from src.nlu import rules
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "gemini-3.6-flash"
-DEFAULT_TIMEOUT_MS = 8000
+MAX_TOKENS = 200
 
 
 class LLMError(Exception):
@@ -80,50 +75,54 @@ INTENT_TOOLS = {
         "Show the standings table.", []),
 }
 
-NO_ACTION = "no_action"
+NO_ACTION = "UNKNOWN"
 
 SYSTEM_INSTRUCTION = (
     "You extract the user's intent and entities for a tournament "
-    "scheduling assistant by calling exactly one function. Never answer "
-    "the user. Copy days and times as the user wrote them. Only fill "
-    "arguments the user actually gave or clearly refers to; leave the "
-    "rest out. A short reply such as 'Delhi' or 'Day 9' answers the "
-    "current request, so call that request's function with the new "
-    "value. 'that match' or 'it' refers to the previous request's "
-    "match_id. If the message is not about scheduling, scores, disputes "
-    "or standings, call no_action."
+    "scheduling assistant. Reply with one JSON object and nothing else. "
+    "Set intent to one of the listed intents, or UNKNOWN if the message "
+    "is not about scheduling, scores, disputes or standings. Only add "
+    "entities the user actually gave or clearly refers to, and copy days "
+    "and times as the user wrote them. A short reply such as 'Delhi' or "
+    "'Day 9' answers the current request, so keep that request's intent "
+    "and add the new value. 'that match' or 'it' refers to the previous "
+    "request's match_id.\n\nIntents and their entities:\n"
+    + "\n".join(f"- {name}: {description} Entities: "
+                 + (", ".join(params) or "none")
+                 for name, (description, params) in INTENT_TOOLS.items())
+    + "\n\nExamples:\n"
+    'Message: Show me all matches for Math Titans\n'
+    '{"intent": "LIST_TEAM_MATCHES", "team": "Math Titans"}\n'
+    'Message: Schedule Data Capitals vs Ops Royals on Day 5 at 10:00 in Delhi\n'
+    '{"intent": "SCHEDULE_MATCH", "team_a": "Data Capitals", '
+    '"team_b": "Ops Royals", "day": "Day 5", "start_time": "10:00", '
+    '"pitch": "Delhi"}\n'
+    'Message: Record 3-1 for match 14\n'
+    '{"intent": "RECORD_SCORE", "match_id": 14, "team_a_score": 3, '
+    '"team_b_score": 1}\n'
+    'Message: what is the weather like?\n'
+    '{"intent": "UNKNOWN"}'
 )
 
 
-def build_tool_schema():
-    """Gemini Tool with one function declaration per intent."""
+def build_schema() -> dict:
+    """JSON schema the model's output is constrained to."""
 
-    from google.genai import types
+    properties = {
+        "intent": {"type": "string",
+                   "enum": list(INTENT_TOOLS) + [NO_ACTION]}
+    }
 
-    def declaration(name, description, params):
-        properties = {}
+    for param, (kind, _, allowed) in PARAMETERS.items():
+        if allowed is not None:
+            properties[param] = {"type": "string", "enum": allowed}
+        elif kind == "INTEGER":
+            properties[param] = {"type": "integer"}
+        else:
+            properties[param] = {"type": "string"}
 
-        for param in params:
-            kind, text, allowed = PARAMETERS[param]
-            properties[param] = types.Schema(
-                type=kind, description=text, enum=allowed
-            )
-
-        return types.FunctionDeclaration(
-            name=name,
-            description=description,
-            parameters=types.Schema(type="OBJECT", properties=properties)
-        )
-
-    declarations = [
-        declaration(name, description, params)
-        for name, (description, params) in INTENT_TOOLS.items()
-    ]
-    declarations.append(declaration(
-        NO_ACTION, "The message is not about this tournament.", []
-    ))
-
-    return types.Tool(function_declarations=declarations)
+    return {"type": "object", "properties": properties,
+            "required": ["intent"], "additionalProperties": False}
 
 
 # --------------------------------
@@ -136,56 +135,31 @@ def call_llm(
     last_entities: dict | None = None
 ) -> tuple[str, dict]:
     """
-    Ask Gemini to choose a function. Returns (function name, arguments).
+    Ask the local model for the intent and entities.
 
-    Raises LLMError when there is no key or no function call, and lets
-    SDK errors (timeout, network, API) propagate to the caller.
+    Returns (intent name, arguments). Raises LLMUnavailable when the model
+    cannot be used and LLMError when the answer has no intent.
     """
-
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise LLMError("GEMINI_API_KEY is not set")
-
-    from google import genai
-    from google.genai import types
-
-    timeout_ms = int(os.getenv("LLM_TIMEOUT_MS", DEFAULT_TIMEOUT_MS))
 
     context = {
         "current_request_intent": current_intent,
         "previous_request_entities": last_entities or {},
     }
 
-    client = genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(timeout=timeout_ms)
+    data = client.chat_json(
+        SYSTEM_INSTRUCTION,
+        f"Context: {json.dumps(context, default=str)}\n"
+        f"Message: {user_message}",
+        build_schema(),
+        max_tokens=MAX_TOKENS,
     )
 
-    response = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", DEFAULT_MODEL),
-        contents=(f"Context: {json.dumps(context, default=str)}\n"
-                  f"User message: {user_message}"),
-        config=types.GenerateContentConfig(
-            system_instruction=SYSTEM_INSTRUCTION,
-            tools=[build_tool_schema()],
-            tool_config=types.ToolConfig(
-                function_calling_config=types.FunctionCallingConfig(
-                    mode=types.FunctionCallingConfigMode.ANY
-                )
-            ),
-            thinking_config=types.ThinkingConfig(
-                thinking_level=types.ThinkingLevel.LOW
-            ),
-        ),
-    )
+    name = data.pop("intent", None)
 
-    calls = response.function_calls
+    if not isinstance(name, str):
+        raise LLMError("the model returned no intent")
 
-    if not calls:
-        raise LLMError("the model returned no function call")
-
-    return calls[0].name, dict(calls[0].args or {})
+    return name, data
 
 
 # --------------------------------
@@ -268,7 +242,6 @@ def extract_detailed(
     """
 
     mode = os.getenv("NLU_MODE", "rules").lower()
-    print("mode" + mode)
 
     if mode == "llm":
         result = _extract_with_llm(user_message, current_intent, last_entities)
@@ -307,12 +280,12 @@ def _extract_with_llm(
     current_intent: str | None,
     last_entities: dict | None
 ) -> tuple[str, dict] | None:
-    """Gemini extraction. Returns None to request the rule-based fallback."""
+    """Local-model extraction. Returns None to request the rule-based fallback."""
 
     try:
         name, args = call_llm(user_message, current_intent, last_entities)
         return validate_call(name, args)
 
-    except Exception as error:  # timeout, API error, bad output: use rules
+    except Exception as error:  # model missing, bad output: use rules
         logger.warning("LLM extraction failed, using rules: %s", error)
         return None

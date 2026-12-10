@@ -4,7 +4,8 @@ import pytest
 from src.dialogue.manager import process_message
 from src.dialogue.state import ConversationState
 from src.nlu import extract as extract_module
-from src.nlu.extract import LLMError, extract_detailed, validate_call
+from src.llm import client
+from src.nlu.extract import LLMError, build_schema, extract_detailed, validate_call
 
 SCHEDULE_TEXT = "Schedule Data Capitals vs Ops Royals on Day 5 at 10:00 in Delhi"
 
@@ -12,7 +13,6 @@ SCHEDULE_TEXT = "Schedule Data Capitals vs Ops Royals on Day 5 at 10:00 in Delhi
 @pytest.fixture
 def llm_mode(monkeypatch):
     monkeypatch.setenv("NLU_MODE", "llm")
-    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
 
 
 def fake_llm(monkeypatch, name=None, args=None, error=None):
@@ -66,10 +66,10 @@ def test_context_is_sent_to_the_llm(llm_mode, monkeypatch):
 # --- fallback to rules --------------------------------------------------
 
 @pytest.mark.parametrize("name,args,error", [
-    (None, None, TimeoutError("timed out")),
+    (None, None, client.LLMUnavailable("model not loaded")),
     (None, None, LLMError("no function call")),
     ("DELETE_EVERYTHING", {}, None),
-    ("no_action", {}, None),
+    ("UNKNOWN", {}, None),
     ("RECORD_SCORE", {"match_id": "fourteen"}, None),
     ("RECORD_SCORE", {"match_id": 1, "team_a_score": 2}, None),
     ("LIST_TEAM_MATCHES", {"team": "Team X"}, None),
@@ -87,9 +87,8 @@ def test_bad_llm_output_falls_back_to_rules(
     assert entities["pitch"] == "Delhi"
 
 
-def test_missing_api_key_falls_back_without_calling_sdk(llm_mode, monkeypatch):
-    monkeypatch.delenv("GEMINI_API_KEY")
-
+def test_unavailable_model_falls_back_to_rules(llm_mode):
+    # No MODEL_FILE is set, so the real client raises LLMUnavailable.
     _, _, source = extract_detailed(SCHEDULE_TEXT)
 
     assert source == "rules"
@@ -142,3 +141,42 @@ def test_dialogue_works_with_llm_mode_and_llm_output(llm_mode, monkeypatch):
 
     assert result["status"] == "SUCCESS"
     assert "Math Titans" in result["response"]
+
+
+# --- the real call_llm, with the local client mocked ---------------------
+
+def test_call_llm_sends_schema_and_context_and_returns_args(monkeypatch):
+    seen = {}
+
+    def chat_json(system, user, schema, max_tokens=0):
+        seen.update(system=system, user=user, schema=schema)
+        return {"intent": "RECORD_SCORE", "match_id": 4,
+                "team_a_score": 2, "team_b_score": 0}
+
+    monkeypatch.setattr(client, "chat_json", chat_json)
+
+    name, args = extract_module.call_llm(
+        "record 2-0 for that match", "RECORD_SCORE", {"match_id": 4})
+
+    assert name == "RECORD_SCORE"
+    assert args == {"match_id": 4, "team_a_score": 2, "team_b_score": 0}
+    assert '"match_id": 4' in seen["user"] and "record 2-0" in seen["user"]
+    assert seen["schema"] == build_schema()
+
+
+def test_call_llm_without_intent_is_an_error(monkeypatch):
+    monkeypatch.setattr(client, "chat_json", lambda *a, **k: {"team": "x"})
+
+    with pytest.raises(LLMError):
+        extract_module.call_llm("hello")
+
+
+def test_schema_limits_names_and_intents():
+    schema = build_schema()
+
+    assert "UNKNOWN" in schema["properties"]["intent"]["enum"]
+    assert "SCHEDULE_MATCH" in schema["properties"]["intent"]["enum"]
+    assert "Delhi" in schema["properties"]["pitch"]["enum"]
+    assert "Math Titans" in schema["properties"]["team"]["enum"]
+    assert schema["properties"]["match_id"]["type"] == "integer"
+    assert schema["required"] == ["intent"]

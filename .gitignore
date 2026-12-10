@@ -30,3 +30,7 @@ dist/
 .idea/
 .vscode/
 .DS_Store
+
+# Local model weights
+models/
+*.gguf

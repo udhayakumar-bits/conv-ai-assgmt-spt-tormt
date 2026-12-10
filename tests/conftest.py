@@ -6,6 +6,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.db import repo
+from src.llm import client
 
 
 @pytest.fixture(autouse=True)
@@ -22,4 +23,6 @@ def offline_nlu(monkeypatch):
     """Tests use the rules unless they opt in to NLU_MODE=llm with a mock."""
     monkeypatch.setenv("NLU_MODE", "rules")
     monkeypatch.setenv("RESPONSE_MODE", "template")
-    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("MODEL_FILE", raising=False)
+    monkeypatch.setattr(client, "_model", None)
+    monkeypatch.setattr(client, "_load_error", None)

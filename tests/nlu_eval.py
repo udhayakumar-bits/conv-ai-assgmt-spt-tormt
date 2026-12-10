@@ -1,7 +1,8 @@
 """Intent and entity accuracy of the NLU layer on labelled utterances.
 
 Run:  python tests/nlu_eval.py
-Compares the rules with the LLM; the LLM column needs GEMINI_API_KEY.
+Compares the rules with the LLM; the LLM column needs the local model
+(MODEL_FILE downloaded with python -m src.llm.download).
 """
 import csv
 import json
@@ -11,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from src.llm import client
 from src.nlu.extract import extract_detailed
 
 DATA = Path(__file__).with_name("data") / "nlu_utterances.csv"
@@ -70,10 +72,10 @@ def report(result):
 def main():
     report(evaluate("rules"))
 
-    if os.getenv("GEMINI_API_KEY"):
+    if client.is_available():
         report(evaluate("llm"))
     else:
-        print("[llm] skipped: set GEMINI_API_KEY to evaluate the LLM")
+        print("[llm] skipped: local model not available (see README, Download the model)")
 
 
 if __name__ == "__main__":

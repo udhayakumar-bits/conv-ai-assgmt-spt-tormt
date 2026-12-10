@@ -1,34 +1,28 @@
 """
 LLM reply generation.
 
-RESPONSE_MODE=llm asks Gemini to word the reply from a ToolResult. This
-is a second call with no tools: the ToolResult is sent as prompt data,
-not as a function response. The model never reads or writes data.
+RESPONSE_MODE=llm asks the local model (Qwen2.5-7B-Instruct, 4-bit GGUF)
+to word the reply from a ToolResult. This is a second, short plain-text
+generation: the ToolResult is placed in the prompt as data. The model
+never reads or writes data.
 
 The reply is shown only if guard.check_reply() passes. The deterministic
 template reply (formatter.py) is used when RESPONSE_MODE=template (the
-default), there is no API key, the API fails or times out, or the guard
-rejects the reply.
+default), the model cannot be loaded, or the guard rejects the reply.
 """
 
 import json
 import logging
 import os
 
-try:
-    from dotenv import load_dotenv
-    load_dotenv()
-except ImportError:  # python-dotenv is optional; plain environment still works
-    pass
-
+from src.llm import client
 from src.response.formatter import format_result
 from src.response.guard import check_prompt, check_reply
 from src.tools.types import ToolResult
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_MODEL = "gemini-3.6-flash"
-DEFAULT_TIMEOUT_MS = 8000
+MAX_REPLY_TOKENS = 300
 
 SYSTEM_INSTRUCTION = (
     "You write the reply of a tournament scheduling assistant from a tool "
@@ -52,12 +46,7 @@ def call_llm_reply(
     intent: str,
     result: ToolResult
 ) -> str:
-    """Ask Gemini to word the reply. Lets SDK errors propagate."""
-
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise ReplyError("GEMINI_API_KEY is not set")
+    """Ask the local model to word the reply."""
 
     tool_result = {
         "status": result.status.value,
@@ -79,35 +68,11 @@ def call_llm_reply(
 
 
 def _generate_text(system_instruction: str, contents: str) -> str:
-    """One Gemini call without tools. Lets SDK errors propagate."""
+    """One plain-text generation. Raises LLMUnavailable if no model."""
 
-    api_key = os.getenv("GEMINI_API_KEY")
-
-    if not api_key:
-        raise ReplyError("GEMINI_API_KEY is not set")
-
-    from google import genai
-    from google.genai import types
-
-    timeout_ms = int(os.getenv("LLM_TIMEOUT_MS", DEFAULT_TIMEOUT_MS))
-
-    client = genai.Client(
-        api_key=api_key,
-        http_options=types.HttpOptions(timeout=timeout_ms)
+    return client.chat_text(
+        system_instruction, contents, max_tokens=MAX_REPLY_TOKENS
     )
-
-    response = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", DEFAULT_MODEL),
-        contents=contents,
-        config=types.GenerateContentConfig(
-            system_instruction=system_instruction,
-            thinking_config=types.ThinkingConfig(
-                thinking_level=types.ThinkingLevel.LOW
-            ),
-        ),
-    )
-
-    return response.text or ""
 
 
 def generate_reply(
@@ -131,7 +96,7 @@ def generate_reply(
     try:
         reply = call_llm_reply(user_message, intent, result)
 
-    except Exception as error:  # timeout, API error, no key: use the template
+    except Exception as error:  # model not available: use the template
         logger.warning("LLM reply failed, using template: %s", error)
         return template, "template"
 
@@ -213,7 +178,7 @@ def generate_prompt(
 
 
 def call_llm_prompt(kind: str, facts: dict, user_message: str) -> str:
-    """Ask Gemini to word a prompt. Lets SDK errors propagate."""
+    """Ask the local model to word a prompt."""
 
     text = _generate_text(
         PROMPT_INSTRUCTIONS[kind],

@@ -37,7 +37,7 @@ Built for **Conversational AI (S1-26_AIMLCZG521), Assignment 1, Phase I, Group 7
 
 ## 2. Architecture
 
-The LLM does two jobs: it **extracts intent and entities** (function calling) and it **words the reply** from a tool result. It never reads or writes data. All facts and all writes come from deterministic Python tools. The tool result is passed to the model as prompt data, and a **reply guard** checks the generated reply (status wording and every date, time, ID, team, pitch, score and alternative) against the tool result. If the check fails, the API errors, or `RESPONSE_MODE=template`, a deterministic template reply is used instead.
+The LLM does two jobs: it **extracts intent and entities** (schema-constrained JSON) and it **words the reply** from a tool result. It never reads or writes data. All facts and all writes come from deterministic Python tools. The tool result is passed to the model as prompt data, and a **reply guard** checks the generated reply (status wording and every date, time, ID, team, pitch, score and alternative) against the tool result. If the check fails, the model call fails, or `RESPONSE_MODE=template`, a deterministic template reply is used instead.
 
 ```
 Streamlit UI  ->  nlu (preprocess, extract, rules)
@@ -51,7 +51,7 @@ Imports flow in one direction: `app -> nlu / dialogue -> tools -> db`. The `tool
 | Layer | Responsibility |
 |-------|----------------|
 | UI (`app.py`) | Chat window, sidebar role and date controls |
-| NLU | Normalise text, call Gemini for intent and entities, or fall back to rules |
+| NLU | Normalise text, run the local model for intent and entities, or fall back to rules |
 | Dialogue | Track multi-turn state, slot filling, confirmation of pending actions |
 | Tools | Validate, schedule, record results and compute standings; return a `ToolResult` |
 | DB | SQLite schema, seed data, repository functions |
@@ -59,13 +59,14 @@ Imports flow in one direction: `app -> nlu / dialogue -> tools -> db`. The `tool
 
 **Tech stack**
 
-- Python 3.11
+- Python 3.12
 - Streamlit (chat UI)
 - SQLite via `sqlite3`
-- LLM: **Gemini 3.6 Flash** (`gemini-3.6-flash`) through the hosted Gemini API and the `google-genai` SDK, `thinking_level = LOW`
-- Rule-based fallback with no network or API key (`NLU_MODE=rules`)
+- LLM: **Qwen2.5-7B-Instruct** (Hugging Face, open weights), 4-bit GGUF (Q4_K_M) from `Qwen/Qwen2.5-7B-Instruct-GGUF`, run locally with `llama-cpp-python`
+- Decoding: greedy (temperature 0, fixed seed); extraction output is constrained to a JSON schema
+- Rule-based fallback and template replies need no model (`NLU_MODE=rules`, `RESPONSE_MODE=template`)
 
-The model is hosted, so there is no local model and no quantisation or batch-size setting to configure.
+The model runs on your own machine. After the one-time weight download there is no network use and no API key.
 
 ---
 
@@ -77,7 +78,7 @@ The model is hosted, so there is no local model and no quantisation or batch-siz
 │   ├── app.py                  # Streamlit entry point
 │   ├── nlu/
 │   │   ├── preprocess.py       # text normalisation
-│   │   ├── extract.py          # Gemini function-calling extraction
+│   │   ├── extract.py          # local-model extraction (schema-constrained JSON)
 │   │   └── rules.py            # rule-based fallback
 │   ├── dialogue/
 │   │   ├── manager.py          # turn handling, confirmation flow
@@ -87,6 +88,9 @@ The model is hosted, so there is no local model and no quantisation or batch-siz
 │   │   ├── validator.py        # rules, conflicts, day-range checks
 │   │   ├── scheduling.py       # UC1-UC4
 │   │   └── results.py          # UC5-UC6, disputes, standings
+│   ├── llm/
+│   │   ├── client.py           # loads the model once; chat_json(), chat_text()
+│   │   └── download.py         # one-time download of the GGUF weights
 │   ├── db/
 │   │   ├── schema.sql
 │   │   ├── seed.py             # teams, pitches, initial data
@@ -99,6 +103,7 @@ The model is hosted, so there is no local model and no quantisation or batch-siz
 │   ├── test_validator.py
 │   ├── test_standings.py
 │   ├── test_dialogues.py       # scenario and multi-turn tests
+│   ├── test_guard.py           # reply guard accepts/rejects
 │   ├── nlu_eval.py             # intent/entity accuracy check
 │   └── data/
 ├── evidence/                   # screenshots/, logs/, transcripts/
@@ -120,7 +125,8 @@ The model is hosted, so there is no local model and no quantisation or batch-siz
 ### Prerequisites
 
 - Python 3.11
-- A Gemini API key (only needed for `NLU_MODE=llm`)
+- About 5 GB of free disk and enough RAM for a 7B 4-bit model
+- Network access once, to download the weights from Hugging Face (not needed if you run with `NLU_MODE=rules RESPONSE_MODE=template`)
 
 ### Install
 
@@ -141,14 +147,25 @@ cp .env.example .env
 
 | Variable | Purpose | Example |
 |----------|---------|---------|
-| `GEMINI_API_KEY` | API key for the hosted Gemini API | `your-key-here` |
-| `GEMINI_MODEL` | Model id | `gemini-3.6-flash` |
-| `NLU_MODE` | `llm` uses Gemini, `rules` uses the offline fallback | `llm` |
-| `RESPONSE_MODE` | `llm` lets Gemini word replies (guarded), `template` uses fixed templates only | `llm` |
+| `MODEL_REPO` | Hugging Face repo holding the GGUF file | `Qwen/Qwen2.5-7B-Instruct-GGUF` |
+| `MODEL_FILE` | Q4_K_M GGUF file name from that repo | `[file name]` |
+| `N_CTX` | Context window | `4096` |
+| `N_THREADS` | CPU threads | `[n]` |
+| `N_GPU_LAYERS` | Layers offloaded to GPU (0 = CPU only) | `0` |
+| `NLU_MODE` | `llm` uses the local model, `rules` uses the offline fallback | `llm` |
+| `RESPONSE_MODE` | `llm` lets the local model word replies (guarded), `template` uses fixed templates only | `llm` |
 | `START_DATE` | Calendar date of Day 1 (YYYY-MM-DD) | `2026-12-10` |
 | `SLOT_HOURS` | Match slot length including changeover | `2` |
 
 Never commit `.env`. Only `.env.example` is tracked.
+
+### Download the model (one time)
+
+```bash
+python -m src.llm.download
+```
+
+This fetches the Q4_K_M GGUF file from Hugging Face into the local model folder.
 
 ### Initialise the database
 
@@ -166,7 +183,7 @@ streamlit run src/app.py
 
 Open the URL Streamlit prints (usually http://localhost:8501). Pick a role in the sidebar, then start chatting.
 
-To run without an API key:
+To run without the model:
 
 ```bash
 NLU_MODE=rules RESPONSE_MODE=template streamlit run src/app.py
@@ -198,11 +215,12 @@ Test results and screenshots used in the report are kept in `evidence/`.
 
 ## 6. Notes on the LLM
 
-- Gemini 3.6 Flash ignores `temperature`, `top_k` and `top_p`, so determinism comes from the fixed function schema, `thinking_level = LOW`, and the fact that the model never produces facts or writes.
-- Frequency and presence penalties raise errors on this model and are not used.
-- `thinking_budget` is deprecated; the code uses `thinking_level`.
-- Reply generation is a second call with no tools; the ToolResult is sent as prompt data, not as a function response. Each message therefore costs up to two API calls.
-- The rule-based fallback and template replies keep the app working if the API is unavailable.
+- Extraction uses JSON-schema constrained decoding, so the output always parses; the code then validates slot values against the team and pitch lists.
+- Decoding is greedy (temperature 0) with a fixed seed, so the same prompt gives the same output on the same machine and build.
+- Reply generation is a second, short plain-text generation; the ToolResult is placed in the prompt as data. Each message therefore costs up to two generations, which is the main latency cost on a local model. The first request after start-up is slower while the model loads.
+- The guard rejects any reply whose wording or facts do not match the ToolResult, and the template reply is used instead.
+- The rule-based fallback and template replies keep the app working if the model cannot be loaded.
+- Model, quantisation and decoding settings are recorded in the report's reproducibility table; pin the GGUF file name and checksum there.
 
 ---
 
