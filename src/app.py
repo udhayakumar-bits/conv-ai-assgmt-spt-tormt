@@ -1,0 +1,100 @@
+import sys
+from pathlib import Path
+
+# `streamlit run src/app.py` puts src/ on the path, not the repo root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import streamlit as st
+
+from src.db.repo import DB_PATH, initialize_database
+from src.dialogue.manager import process_message
+from src.dialogue.state import ConversationState
+from src.tools.validator import ROLES, START_DATE
+
+
+# --------------------------------
+# 1. Configure Streamlit page
+# --------------------------------
+
+st.set_page_config(
+    page_title="Community Sports Tournament Assistant",
+    page_icon="🏆",
+    layout="centered"
+)
+
+
+# --------------------------------
+# 2. Display application title
+# --------------------------------
+
+st.title("🏆 Community Sports Tournament Assistant")
+
+st.write(
+    "I can help you schedule matches, check availability, "
+    "record scores, manage disputes and view tournament standings."
+)
+
+
+# --------------------------------
+# 3. Initialize database and conversation state
+# --------------------------------
+
+if not DB_PATH.exists():
+    initialize_database()
+
+if "conversation_state" not in st.session_state:
+    st.session_state.conversation_state = ConversationState()
+
+
+# --------------------------------
+# 4. Display previous messages
+# --------------------------------
+
+conversation = st.session_state.conversation_state
+
+st.sidebar.selectbox(
+    "Role",
+    ROLES,
+    index=ROLES.index(conversation.role),
+    key="role"
+)
+conversation.role = st.session_state.role
+
+st.sidebar.caption(f"Day 1 = {START_DATE.isoformat()} (all times IST)")
+
+for message in conversation.conversation_history:
+
+    if message["role"] == "user":
+        with st.chat_message("user"):
+            st.write(message["message"])
+
+    else:
+        with st.chat_message("assistant"):
+            st.write(message["message"])
+
+
+# --------------------------------
+# 5. Accept user input
+# --------------------------------
+
+user_message = st.chat_input("Type your message here...")
+
+if user_message:
+
+    result = process_message(
+        conversation,
+        user_message
+    )
+
+    st.rerun()
+
+
+# --------------------------------
+# 6. Reset conversation
+# --------------------------------
+
+if st.sidebar.button("Start New Conversation"):
+
+    st.session_state.conversation_state = ConversationState()
+
+    st.rerun()
