@@ -246,3 +246,4 @@ def resolve_dispute(
 
     except sqlite3.Error as error:
         return _result("error", f"Database error: {error}")
+        
