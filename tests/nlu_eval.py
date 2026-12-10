@@ -1,50 +1,79 @@
 """Intent and entity accuracy of the NLU layer on labelled utterances.
 
 Run:  python tests/nlu_eval.py
+Compares the rules with the LLM; the LLM column needs GEMINI_API_KEY.
 """
+import csv
+import json
+import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.nlu.extract import extract
+from src.nlu.extract import extract_detailed
 
-# (utterance, expected intent, expected entities that must be present)
-CASES = [
-    ("Show me all matches for Math Titans", "LIST_TEAM_MATCHES",
-     {"team": "Math Titans"}),
-    ("Which pitches are free on Day 12?", "CHECK_PITCH_AVAILABILITY",
-     {"day": "Day 12"}),
-    ("Schedule Data Capitals vs Ops Royals on Day 5 at 10:00 in Delhi",
-     "SCHEDULE_MATCH",
-     {"team_a": "Data Capitals", "team_b": "Ops Royals", "day": "Day 5",
-      "start_time": "10:00", "pitch": "Delhi"}),
-    ("Move the Vision Indians match on Day 8 to Day 9", "RESCHEDULE_MATCH",
-     {"team": "Vision Indians", "day": "Day 8", "new_day": "Day 9"}),
-    ("Record 3-1 for match 14", "RECORD_SCORE", {"match_id": 14}),
-    ("Raise a dispute on match 14", "RAISE_DISPUTE", {"match_id": 14}),
-    ("Resolve the dispute on match 14", "RESOLVE_DISPUTE", {"match_id": 14}),
-    ("Show the table", "VIEW_STANDINGS", {}),
-    ("What is the weather like?", "UNKNOWN", {}),
-]
+DATA = Path(__file__).with_name("data") / "nlu_utterances.csv"
+
+
+def load_cases(path=DATA):
+    """(utterance, expected intent, expected entities) rows from the CSV."""
+    with open(path, newline="", encoding="utf-8") as f:
+        return [(r["text"], r["intent"], json.loads(r["entities"]))
+                for r in csv.DictReader(f)]
+
+
+def evaluate(mode, cases=None):
+    """Run every case in the given NLU mode; return accuracy counts."""
+    cases = cases if cases is not None else load_cases()
+    previous = os.environ.get("NLU_MODE")
+    os.environ["NLU_MODE"] = mode
+
+    intent_ok = entity_ok = entity_total = llm_answers = 0
+    misses = []
+
+    try:
+        for text, intent, entities in cases:
+            got_intent, got_entities, source = extract_detailed(text)
+            llm_answers += source == "llm"
+            intent_ok += got_intent == intent
+
+            for key, value in entities.items():
+                entity_total += 1
+                entity_ok += got_entities.get(key) == value
+
+            if got_intent != intent:
+                misses.append(f"{text!r} -> {got_intent} (expected {intent})")
+    finally:
+        if previous is None:
+            os.environ.pop("NLU_MODE", None)
+        else:
+            os.environ["NLU_MODE"] = previous
+
+    return {"mode": mode, "cases": len(cases), "intent_ok": intent_ok,
+            "entity_ok": entity_ok, "entity_total": entity_total,
+            "llm_answers": llm_answers, "misses": misses}
+
+
+def report(result):
+    print(f"[{result['mode']}] intent {result['intent_ok']}/{result['cases']}"
+          f", entities {result['entity_ok']}/{result['entity_total']}")
+
+    if result["mode"] == "llm":
+        print(f"[llm] answered by the LLM: {result['llm_answers']}/"
+              f"{result['cases']} (the rest fell back to rules)")
+
+    for miss in result["misses"]:
+        print(f"  INTENT MISS: {miss}")
 
 
 def main():
-    intent_ok = entity_ok = entity_total = 0
+    report(evaluate("rules"))
 
-    for text, intent, entities in CASES:
-        got_intent, got_entities = extract(text)
-        intent_ok += got_intent == intent
-
-        for key, value in entities.items():
-            entity_total += 1
-            entity_ok += got_entities.get(key) == value
-
-        if got_intent != intent:
-            print(f"INTENT MISS: {text!r} -> {got_intent} (expected {intent})")
-
-    print(f"Intent accuracy: {intent_ok}/{len(CASES)}")
-    print(f"Entity accuracy: {entity_ok}/{entity_total}")
+    if os.getenv("GEMINI_API_KEY"):
+        report(evaluate("llm"))
+    else:
+        print("[llm] skipped: set GEMINI_API_KEY to evaluate the LLM")
 
 
 if __name__ == "__main__":

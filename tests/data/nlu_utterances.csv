@@ -1,0 +1,10 @@
+text,intent,entities
+Show me all matches for Math Titans,LIST_TEAM_MATCHES,"{""team"": ""Math Titans""}"
+Which pitches are free on Day 12?,CHECK_PITCH_AVAILABILITY,"{""day"": ""Day 12""}"
+Schedule Data Capitals vs Ops Royals on Day 5 at 10:00 in Delhi,SCHEDULE_MATCH,"{""team_a"": ""Data Capitals"", ""team_b"": ""Ops Royals"", ""day"": ""Day 5"", ""start_time"": ""10:00"", ""pitch"": ""Delhi""}"
+Move the Vision Indians match on Day 8 to Day 9,RESCHEDULE_MATCH,"{""team"": ""Vision Indians"", ""day"": ""Day 8"", ""new_day"": ""Day 9""}"
+Record 3-1 for match 14,RECORD_SCORE,"{""match_id"": 14}"
+Raise a dispute on match 14,RAISE_DISPUTE,"{""match_id"": 14}"
+Resolve the dispute on match 14,RESOLVE_DISPUTE,"{""match_id"": 14}"
+Show the table,VIEW_STANDINGS,{}
+What is the weather like?,UNKNOWN,{}

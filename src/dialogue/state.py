@@ -22,6 +22,8 @@ class ConversationState:
 
         self.pending_action = None
 
+        self.last_entities = {}
+
     def update_intent(self, intent):
 
         self.current_intent = intent
@@ -49,7 +51,20 @@ class ConversationState:
             "missing_entities": self.missing_entities,
             "history": self.conversation_history,
             "role": self.role,
-            "pending_action": self.pending_action
+            "pending_action": self.pending_action,
+            "last_entities": self.last_entities
+        }
+
+    def remember(self, entities):
+        """
+        Keep the references of a finished request ("that match", "that
+        team") for the next one. Also sent to the LLM as context.
+        """
+
+        keep = ("match_id", "team", "team_a", "team_b", "pitch", "day")
+
+        self.last_entities = {
+            key: entities[key] for key in keep if key in entities
         }
 
     def clear_request(self):
@@ -66,3 +81,5 @@ class ConversationState:
         self.entities = {}
         self.missing_entities = []
         self.conversation_history = []
+        self.pending_action = None
+        self.last_entities = {}

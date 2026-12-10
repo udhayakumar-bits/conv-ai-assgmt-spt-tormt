@@ -15,3 +15,11 @@ def db(tmp_path, monkeypatch):
     monkeypatch.setattr(repo, "DB_PATH", path)
     repo.initialize_database(db_path=path)
     return path
+
+
+@pytest.fixture(autouse=True)
+def offline_nlu(monkeypatch):
+    """Tests use the rules unless they opt in to NLU_MODE=llm with a mock."""
+    monkeypatch.setenv("NLU_MODE", "rules")
+    monkeypatch.setenv("RESPONSE_MODE", "template")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)

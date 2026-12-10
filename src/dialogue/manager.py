@@ -10,7 +10,7 @@ import re
 from src.dialogue.state import ConversationState
 from src.nlu.extract import extract
 from src.nlu.preprocess import normalize_time, to_day_number
-from src.response.formatter import format_result
+from src.response.generate import generate_prompt, generate_reply
 from src.tools import results, scheduling
 from src.tools.types import BackendRequest, Status, ToolResult
 from src.tools.validator import START_DATE
@@ -188,6 +188,37 @@ def _resolve_match_id(entities):
         entities["match_id"] = found.data["matches"][0]["match_id"]
 
 
+REFERENCE_PATTERN = re.compile(
+    r"\b(?:that|this|the same|the last)\s+(?:match|game|one)\b|\bit\b",
+    re.IGNORECASE
+)
+
+
+def _resolve_reference(entities, user_message, last_entities):
+    """Fill a missing match_id from "that match" / "it" in the last request."""
+
+    if entities.get("match_id") is not None:
+        return
+
+    if last_entities.get("match_id") is None:
+        return
+
+    if REFERENCE_PATTERN.search(user_message):
+        entities["match_id"] = last_entities["match_id"]
+
+
+def _remember(state, request, result):
+    """Keep what the finished request referred to, including a new match id."""
+
+    state.remember(request["entities"])
+
+    if result.ok and isinstance(result.data, dict):
+        match_id = result.data.get("match_id")
+
+        if match_id is not None:
+            state.last_entities["match_id"] = match_id
+
+
 # --------------------------------
 # Tool dispatch
 # --------------------------------
@@ -283,6 +314,27 @@ def _describe(request: BackendRequest) -> str:
 # Main entry point
 # --------------------------------
 
+CAPABILITIES = [
+    "list a team's matches",
+    "show which pitches are free on a day",
+    "schedule or reschedule a match",
+    "record a score",
+    "raise or resolve a dispute",
+    "show the standings",
+]
+
+KNOWN_KEYS = ("team", "team_a", "team_b", "pitch", "day", "new_day",
+              "start_time", "match_id", "score")
+
+
+def _prompt(state, status, kind, facts, template, user_message, **extra):
+    """Reply with a guarded, naturally worded prompt (or its fixed text)."""
+
+    text, source = generate_prompt(kind, facts, template, user_message)
+
+    return _reply(state, status, text, reply_source=source, **extra)
+
+
 def _reply(state, status, response, **extra):
     state.add_message("assistant", response)
 
@@ -311,26 +363,37 @@ def process_message(state: ConversationState, user_message: str) -> dict:
         if answer in CONFIRM_WORDS:
             state.clear_request()
             result = _run_tool(request, state.role)
+            _remember(state, request, result)
 
-            return _reply(state, result.status.value,
-                          format_result(request["intent"], result),
-                          result=result)
+            reply, source = generate_reply(
+                request["intent"], result, _describe(request)
+            )
+
+            return _reply(state, result.status.value, reply,
+                          result=result, reply_source=source)
 
         if answer in CANCEL_WORDS:
             state.clear_request()
 
-            return _reply(state, "cancelled",
-                          "Okay, I have cancelled that. Nothing was changed.")
+            return _prompt(
+                state, "cancelled", "cancel",
+                {"outcome": "cancelled, nothing was changed",
+                 "cancelled_action": _describe(request)},
+                "Okay, I have cancelled that. Nothing was changed.",
+                user_message
+            )
 
-        return _reply(
-            state, Status.PENDING_CONFIRMATION.value,
+        return _prompt(
+            state, Status.PENDING_CONFIRMATION.value, "remind",
+            {"action": _describe(request)},
             f"Please reply yes to confirm or no to cancel: "
-            f"{_describe(request)}."
+            f"{_describe(request)}.",
+            user_message
         )
 
     # 3. Identify intent and extract entities
     detected_intent, extracted_entities = extract(
-        user_message, state.current_intent
+        user_message, state.current_intent, state.last_entities
     )
 
     if detected_intent != "UNKNOWN":
@@ -353,16 +416,19 @@ def process_message(state: ConversationState, user_message: str) -> dict:
     # 5. Check whether an intent is available
     if state.current_intent is None:
 
-        return _reply(
-            state, "unknown",
+        return _prompt(
+            state, "unknown", "unknown",
+            {"capabilities": CAPABILITIES},
             "I'm sorry, I couldn't understand your request. "
-            "Could you rephrase it?"
+            "Could you rephrase it?",
+            user_message
         )
 
     # 6. Normalise days and time, fill team slots, find the match
     _fill_team_slots(state.current_intent, state.entities)
     _normalize_days_and_time(state.entities)
     _resolve_match_id(state.entities)
+    _resolve_reference(state.entities, user_message, state.last_entities)
 
     # 7. Ask for missing information
     missing_entities = get_missing_entities(
@@ -374,9 +440,15 @@ def process_message(state: ConversationState, user_message: str) -> dict:
 
     if missing_entities:
 
-        return _reply(
-            state, "needs_clarification",
-            generate_clarification(missing_entities)
+        return _prompt(
+            state, "needs_clarification", "clarify",
+            {"request": state.current_intent.replace("_", " ").lower(),
+             "asking_for": missing_entities[0],
+             "question_to_ask": generate_clarification(missing_entities),
+             "already_known": {k: v for k, v in state.entities.items()
+                               if k in KNOWN_KEYS}},
+            generate_clarification(missing_entities),
+            user_message
         )
 
     # 8. Prepare structured request for the tools
@@ -390,20 +462,27 @@ def process_message(state: ConversationState, user_message: str) -> dict:
 
         state.pending_action = backend_request
 
-        return _reply(
-            state, Status.PENDING_CONFIRMATION.value,
+        return _prompt(
+            state, Status.PENDING_CONFIRMATION.value, "confirm",
+            {"action": _describe(backend_request)},
             f"{_describe(backend_request)}. Reply yes to confirm or no "
             f"to cancel.",
+            user_message,
             backend_request=backend_request
         )
 
     # 10. Read actions run straight away
     state.clear_request()
     result = _run_tool(backend_request, state.role)
+    _remember(state, backend_request, result)
+
+    reply, source = generate_reply(
+        backend_request["intent"], result, user_message
+    )
 
     return _reply(
-        state, result.status.value,
-        format_result(backend_request["intent"], result),
+        state, result.status.value, reply,
         backend_request=backend_request,
-        result=result
+        result=result,
+        reply_source=source
     )
