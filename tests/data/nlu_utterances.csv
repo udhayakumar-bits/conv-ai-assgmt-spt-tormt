@@ -11,3 +11,7 @@ What is the weather like?,UNKNOWN,{}
 Give me the list of teams,LIST_TEAMS,{}
 Which teams are in the tournament?,LIST_TEAMS,{}
 Give me the list of matches,LIST_TEAM_MATCHES,{}
+Give the list of pitches,LIST_PITCHES,{}
+Which pitches are free on Day 12?,CHECK_PITCH_AVAILABILITY,"{""day"": ""Day 12""}"
+Give the list of disputes,LIST_DISPUTES,{}
+Give the details for Match 4,MATCH_DETAILS,"{""match_id"": 4}"

@@ -68,6 +68,44 @@ def _format_data(intent: str, data) -> str:
             _match_line(m) for m in data["matches"]
         )
 
+    if intent == "MATCH_DETAILS":
+        lines = [
+            f"- Teams: {data['team_a']} vs {data['team_b']}",
+            f"- Day {data['match_day']} at {data['slot_start']}",
+            f"- Pitch: {data['pitch']}",
+            f"- Status: {data['status'].lower()}",
+        ]
+
+        if data["team_a_score"] is not None:
+            lines.append(f"- Score: {data['team_a_score']}-"
+                         f"{data['team_b_score']}")
+
+        for d in data["disputes"]:
+            lines.append(f"- Dispute {d['dispute_id']} "
+                         f"({d['status'].lower().replace('_', ' ')}): "
+                         f"{d['description']}")
+
+        return "\n".join(lines)
+
+    if intent == "LIST_DISPUTES":
+        if not data["disputes"]:
+            return ""
+
+        lines = []
+
+        for d in data["disputes"]:
+            line = (f"- Dispute {d['dispute_id']} on match {d['match_id']} "
+                    f"({d['status'].lower().replace('_', ' ')}): "
+                    f"{d['description']}")
+            if d["resolution"]:
+                line += f" Resolution: {d['resolution']}"
+            lines.append(line)
+
+        return "\n".join(lines)
+
+    if intent == "LIST_PITCHES":
+        return "\n".join(f"- {pitch}" for pitch in data["pitches"])
+
     if intent == "LIST_TEAMS":
         return "\n".join(f"- {team}" for team in data["teams"])
 
@@ -79,8 +117,8 @@ def _format_data(intent: str, data) -> str:
 
     if intent == "VIEW_STANDINGS":
         lines = ["Here are the current standings:\n",
-                 "| # | Team | P | W | D | L | Diff | Pts |",
-                 "|---|------|---|---|---|---|------|-----|"]
+                 "| # | Team | P | W | D | L | Pts |",
+                 "|---|------|---|---|---|---|-----|"]
 
         for t in data:
             points = str(t["points"])
@@ -90,7 +128,7 @@ def _format_data(intent: str, data) -> str:
             lines.append(
                 f"| {t['position']} | {t['team_name']} | {t['played']} "
                 f"| {t['won']} | {t['drawn']} | {t['lost']} "
-                f"| {t['goal_difference']} | {points} |"
+                f"| {points} |"
             )
 
         return "\n".join(lines)

@@ -56,6 +56,14 @@ REQUIRED_ENTITIES = {
 
     "LIST_TEAMS": [],
 
+    "LIST_PITCHES": [],
+
+    "LIST_DISPUTES": [],
+
+    "MATCH_DETAILS": [
+        "match_id"
+    ],
+
     "VIEW_STANDINGS": []
 }
 
@@ -230,6 +238,15 @@ def _run_tool(request: BackendRequest, role: str) -> ToolResult:
     if intent == "LIST_TEAM_MATCHES":
         return scheduling.get_schedule(team_name=entities.get("team"))
 
+    if intent == "MATCH_DETAILS":
+        return scheduling.get_match(entities["match_id"])
+
+    if intent == "LIST_DISPUTES":
+        return results.list_disputes()
+
+    if intent == "LIST_PITCHES":
+        return scheduling.list_pitches()
+
     if intent == "LIST_TEAMS":
         return scheduling.list_teams()
 
@@ -318,8 +335,8 @@ def _describe(request: BackendRequest) -> str:
 # --------------------------------
 
 CAPABILITIES = [
-    "list the teams",
-    "list a team's matches",
+    "list the teams, pitches or disputes",
+    "list a team's matches or show a match's details",
     "show which pitches are free on a day",
     "schedule or reschedule a match",
     "record a score",

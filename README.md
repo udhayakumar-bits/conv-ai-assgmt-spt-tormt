@@ -25,7 +25,7 @@ Built for **Conversational AI (S1-26_AIMLCZG521), Assignment 1, Phase I, Group 7
 - 5 pitches: Mumbai, Hyderabad, Delhi, Chennai, Bangalore.
 - Must finish within 60 days. Day 1 is `START_DATE`, so Day 60 is `START_DATE + 59 days`.
 - All times are IST. A slot is 2 hours including changeover.
-- Points: win 2, draw 1, loss 0. The Phase I tie-break is net score difference only.
+- Points: win 2, draw 1, loss 0. Scores are runs, and the Phase I tie-break is net runs (not shown) only.
 - Roles: administrator, team captain, spectator.
 
 **Behavioural guarantees**

@@ -89,6 +89,37 @@ def list_teams(connection=None) -> ToolResult:
     )
 
 
+def list_pitches(connection=None) -> ToolResult:
+    """Every pitch in the tournament."""
+
+    pitches = _names(repo.get_pitches(connection), "pitch_name")
+
+    return ToolResult.success(
+        f"There are {len(pitches)} pitches.", {"pitches": pitches}
+    )
+
+
+def get_match(match_id: int, connection=None) -> ToolResult:
+    """Full details of one match, including its disputes."""
+
+    with repo.database_connection(connection) as con:
+        match = next(
+            (m for m in repo.get_matches(con) if m["match_id"] == match_id),
+            None
+        )
+
+        if match is None:
+            return ToolResult.failed(f"Match {match_id} does not exist.")
+
+        match["disputes"] = [dict(row) for row in con.execute(
+            "SELECT dispute_id, status, description, resolution "
+            "FROM disputes WHERE match_id = ? ORDER BY dispute_id",
+            (match_id,)
+        )]
+
+    return ToolResult.success(f"Details for match {match_id}.", match)
+
+
 def get_schedule(
     team_name: str | None = None,
     day: int | None = None,

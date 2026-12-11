@@ -31,6 +31,13 @@ INTENT_PATTERNS = {
         r"\b(raise|report|create|submit|file|open)\b.*\b(dispute|complaint)\b"
     ],
 
+    "LIST_DISPUTES": [
+        r"\b(list|show|give|view|see|display|get|what|which)\b.*"
+        r"\bdisputes\b",
+        r"\b(all|open|pending|active)\s+disputes\b",
+        r"^\s*disputes\s*\??\s*$"
+    ],
+
     "VIEW_STANDINGS": [
         r"\b(standings|leaderboard|rankings|table)\b"
     ],
@@ -40,6 +47,22 @@ INTENT_PATTERNS = {
         r"\b(available|availability|free)\b",
         r"\b(available|availability|free)\b.*"
         r"\b(pitch|pitches|ground|grounds|venue|venues)\b"
+    ],
+
+    "LIST_PITCHES": [
+        r"\b(list|show|give|view|see|display|get|name|what|which)\b.*"
+        r"\b(pitches|grounds|venues)\b",
+        r"\b(all|available)\s+(pitches|grounds|venues)\b",
+        r"^\s*(pitches|grounds|venues)\s*\??\s*$"
+    ],
+
+    "MATCH_DETAILS": [
+        r"\b(details?|info|information|summary|status)\b.*"
+        r"\b(match|game|fixture)\b",
+        r"\b(match|game|fixture)\s*(?:id\s*)?#?\s*(?:\d+\s*)?"
+        r"(details?|info|information|summary|status)\b",
+        r"\b(show|view|see|display|get|give)\b.*"
+        r"\b(match|game|fixture)\s*(?:id\s*)?#?\s*\d+\b"
     ],
 
     "LIST_TEAM_MATCHES": [
@@ -102,6 +125,12 @@ _DATE_PATTERNS = [
     r"\b\d{4}-\d{2}-\d{2}\b",
     r"\b\d{1,2}/\d{1,2}/\d{4}\b"
 ]
+
+
+MATCH_ID_INTENTS = {
+    "MATCH_DETAILS", "RESCHEDULE_MATCH", "RECORD_SCORE",
+    "RAISE_DISPUTE", "RESOLVE_DISPUTE"
+}
 
 
 def _find_names(message: str, names: list[str]) -> list[str]:
@@ -207,6 +236,9 @@ def extract_entities(user_message: str, intent: str | None = None) -> dict:
 
     if match_id:
         entities["match_id"] = int(match_id.group(1))
+    elif intent in MATCH_ID_INTENTS and re.fullmatch(r"#?\d+", message):
+        # a bare number answers "Could you provide the match ID?"
+        entities["match_id"] = int(message.lstrip("#"))
 
     # --------------------------------
     # 6. Extract score (ignoring clock times such as 10:00)

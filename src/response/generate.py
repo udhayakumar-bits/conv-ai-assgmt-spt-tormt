@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 MAX_REPLY_TOKENS = 300
 
 SYSTEM_INSTRUCTION = (
-    "You write the reply of a tournament scheduling assistant from a tool "
+    "You write the reply of a cricket tournament scheduling assistant from a tool "
     "result. Use only the facts in the tool result: copy every ID, day, "
     "time, team, pitch and score exactly and never convert days to dates. "
     "Match the status: SUCCESS means the action happened; FAILED means it "

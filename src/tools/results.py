@@ -262,6 +262,29 @@ def raise_dispute(
         return ToolResult.failed(f"Database error: {error}")
 
 
+def list_disputes(connection=None) -> ToolResult:
+    """Every dispute, newest first."""
+    try:
+        with repo.database_connection(connection) as con:
+            disputes = [dict(row) for row in con.execute(
+                """
+                SELECT dispute_id, match_id, raised_by, description, status,
+                       resolution
+                FROM disputes
+                ORDER BY dispute_id DESC
+                """
+            )]
+
+    except sqlite3.Error as error:
+        return ToolResult.failed(f"Database error: {error}")
+
+    return ToolResult.success(
+        f"Found {len(disputes)} "
+        f"{'dispute' if len(disputes) == 1 else 'disputes'}.",
+        {"disputes": disputes, "count": len(disputes)}
+    )
+
+
 def find_open_dispute(match_id, connection=None) -> ToolResult:
     """Look up the active dispute for a match (used when resolving by match)."""
     try:
@@ -422,7 +445,7 @@ def calculate_standings(connection=None) -> ToolResult:
     Calculate standings for all teams.
 
     Points: win 2, draw 1, loss 0.
-    Tie-break: net score difference only, then team name for a stable order.
+    Tie-break: net run difference only, then team name for a stable order.
     Matches with a recorded score count, including DISPUTED ones; points
     from disputed matches are reported as provisional_points.
     Teams with no scored matches are included with zero statistics.
@@ -442,9 +465,6 @@ def calculate_standings(connection=None) -> ToolResult:
                     "won": 0,
                     "drawn": 0,
                     "lost": 0,
-                    "goals_for": 0,
-                    "goals_against": 0,
-                    "goal_difference": 0,
                     "points": 0,
                     "provisional_points": 0
                 }
@@ -459,6 +479,9 @@ def calculate_standings(connection=None) -> ToolResult:
                 """
             ).fetchall()
 
+            # Net runs, used only for the tie-break and not reported.
+            net_runs = dict.fromkeys(standings, 0)
+
             for match in matches:
                 team_a = standings[match["team_a_id"]]
                 team_b = standings[match["team_b_id"]]
@@ -470,11 +493,8 @@ def calculate_standings(connection=None) -> ToolResult:
                 team_a["played"] += 1
                 team_b["played"] += 1
 
-                team_a["goals_for"] += score_a
-                team_a["goals_against"] += score_b
-
-                team_b["goals_for"] += score_b
-                team_b["goals_against"] += score_a
+                net_runs[match["team_a_id"]] += score_a - score_b
+                net_runs[match["team_b_id"]] += score_b - score_a
 
                 if score_a > score_b:
                     team_a["won"] += 1
@@ -496,16 +516,11 @@ def calculate_standings(connection=None) -> ToolResult:
                     if provisional:
                         team["provisional_points"] += points
 
-            for team in standings.values():
-                team["goal_difference"] = (
-                    team["goals_for"] - team["goals_against"]
-                )
-
             ordered_standings = sorted(
                 standings.values(),
                 key=lambda team: (
                     -team["points"],
-                    -team["goal_difference"],
+                    -net_runs[team["team_id"]],
                     team["team_name"].lower()
                 )
             )

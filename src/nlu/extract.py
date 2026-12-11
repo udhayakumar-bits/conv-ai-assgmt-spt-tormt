@@ -57,6 +57,12 @@ INTENT_TOOLS = {
     "LIST_TEAM_MATCHES": (
         "List scheduled matches: one team's matches if a team is given, "
         "otherwise all matches. Not a list of teams.", ["team"]),
+    "MATCH_DETAILS": (
+        "Show the full details of one match by its number.", ["match_id"]),
+    "LIST_DISPUTES": (
+        "List all disputes with their status.", []),
+    "LIST_PITCHES": (
+        "List every pitch available for matches.", []),
     "LIST_TEAMS": (
         "List every team in the tournament.", []),
     "CHECK_PITCH_AVAILABILITY": (
@@ -81,7 +87,7 @@ INTENT_TOOLS = {
 NO_ACTION = "UNKNOWN"
 
 SYSTEM_INSTRUCTION = (
-    "You extract the user's intent and entities for a tournament "
+    "You extract the user's intent and entities for a cricket tournament "
     "scheduling assistant. Reply with one JSON object and nothing else. "
     "Set intent to one of the listed intents, or UNKNOWN if the message "
     "is not about scheduling, scores, disputes or standings. Only add "
@@ -100,6 +106,12 @@ SYSTEM_INSTRUCTION = (
     '{"intent": "SCHEDULE_MATCH", "team_a": "Data Capitals", '
     '"team_b": "Ops Royals", "day": "Day 5", "start_time": "10:00", '
     '"pitch": "Delhi"}\n'
+    'Message: Give the details for Match 4\n'
+    '{"intent": "MATCH_DETAILS", "match_id": 4}\n'
+    'Message: Give the list of disputes\n'
+    '{"intent": "LIST_DISPUTES"}\n'
+    'Message: Give the list of pitches\n'
+    '{"intent": "LIST_PITCHES"}\n'
     'Message: Give me the list of matches\n'
     '{"intent": "LIST_TEAM_MATCHES"}\n'
     'Message: Give me the list of teams\n'
