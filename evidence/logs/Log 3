@@ -1,0 +1,18 @@
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (unknown)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (unknown)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (unknown)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (unknown)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (unknown)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (unknown)

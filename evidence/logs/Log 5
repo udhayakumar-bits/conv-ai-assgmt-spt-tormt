@@ -1,0 +1,13 @@
+INFO:src.nlu.extract:NLU source=llm (CHECK_PITCH_AVAILABILITY)
+INFO:src.response.generate:Reply source=llm (CHECK_PITCH_AVAILABILITY)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: unexpected argument 'match_id' for SCHEDULE_MATCH
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (confirm)
+INFO:src.response.generate:Reply source=llm (SCHEDULE_MATCH)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: unexpected argument 'start_time' for CHECK_PITCH_AVAILABILITY
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+WARNING:src.response.generate:Reply guard rejected the unknown prompt: numbers not in the facts: 5; names not in the facts: Delhi
+INFO:src.response.generate:Prompt source=template (unknown): guard rejected LLM reply
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (unknown)

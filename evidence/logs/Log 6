@@ -1,0 +1,10 @@
+     
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.response.generate:Prompt source=llm (unknown)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: unexpected argument 'match_id' for SCHEDULE_MATCH
+INFO:src.response.generate:Prompt source=llm (clarify)
+INFO:src.response.generate:Prompt source=llm (clarify)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: unexpected argument 'team_a_score' for SCHEDULE_MATCH
+INFO:src.response.generate:Prompt source=llm (confirm)
+INFO:src.response.generate:Prompt source=llm (remind)
+INFO:src.response.generate:Reply source=llm (SCHEDULE_MATCH)

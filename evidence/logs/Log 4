@@ -1,0 +1,27 @@
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (unknown)
+INFO:src.nlu.extract:NLU source=llm (SCHEDULE_MATCH)
+INFO:src.response.generate:Prompt source=llm (clarify)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (clarify)
+INFO:src.nlu.extract:NLU source=llm (SCHEDULE_MATCH)
+INFO:src.response.generate:Prompt source=llm (clarify)
+INFO:src.nlu.extract:NLU source=llm (SCHEDULE_MATCH)
+INFO:src.response.generate:Prompt source=llm (confirm)
+INFO:src.response.generate:Reply source=llm (SCHEDULE_MATCH)
+INFO:src.nlu.extract:NLU source=llm (SCHEDULE_MATCH)
+INFO:src.response.generate:Prompt source=llm (clarify)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: unexpected argument 'team_b_score' for RESCHEDULE_MATCH
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 8; the reply does not ask the user to say yes; details missing from the confirmation: 00, 20
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (SCHEDULE_MATCH)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: unexpected argument 'team_a_score' for RESCHEDULE_MATCH
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (unknown)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: unexpected argument 'team' for CHECK_PITCH_AVAILABILITY
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+WARNING:src.response.generate:Reply guard rejected the unknown prompt: names not in the facts: Audio Risers
+INFO:src.response.generate:Prompt source=template (unknown): guard rejected LLM reply

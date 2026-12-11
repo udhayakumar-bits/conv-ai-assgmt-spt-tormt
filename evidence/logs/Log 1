@@ -1,0 +1,136 @@
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (RECORD_SCORE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 20, 22, 6, 9; names not in the facts: Audio Risers, Mumbai, Vision Indians
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RECORD_SCORE)
+INFO:src.nlu.extract:NLU source=llm (RECORD_SCORE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 20, 7, 8; names not in the facts: Data Capitals, NLP Super Agents; the reply does not ask the user to say yes
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RECORD_SCORE)
+INFO:src.nlu.extract:NLU source=llm (RECORD_SCORE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 18, 2, 20, 4, 6, 9; names not in the facts: Math Titans, Ops Royals
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Prompt source=llm (remind)
+INFO:src.response.generate:Reply source=llm (RECORD_SCORE)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (RECORD_SCORE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 20, 22, 6, 9; names not in the facts: Audio Risers, Mumbai, Vision Indians
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RECORD_SCORE)
+INFO:src.nlu.extract:NLU source=llm (RECORD_SCORE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 20, 7, 8; names not in the facts: Data Capitals, NLP Super Agents; the reply does not ask the user to say yes
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RECORD_SCORE)
+INFO:src.nlu.extract:NLU source=llm (RECORD_SCORE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 18, 2, 20, 4, 6, 9; names not in the facts: Math Titans, Ops Royals
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RECORD_SCORE)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (RAISE_DISPUTE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 178, 7; names not in the facts: Data Capitals, Mumbai, NLP Super Agents; the reply does not ask the user to say yes
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RAISE_DISPUTE)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (RAISE_DISPUTE)
+INFO:src.response.generate:Prompt source=llm (confirm)
+INFO:src.response.generate:Prompt source=llm (cancel)
+INFO:src.nlu.extract:NLU source=llm (LIST_DISPUTES)
+INFO:src.response.generate:Reply source=llm (LIST_DISPUTES)
+INFO:src.nlu.extract:NLU source=llm (RESOLVE_DISPUTE)
+INFO:src.response.generate:Prompt source=llm (confirm)
+INFO:src.response.generate:Reply source=llm (RESOLVE_DISPUTE)
+INFO:src.nlu.extract:NLU source=llm (RESOLVE_DISPUTE)
+INFO:src.response.generate:Prompt source=llm (confirm)
+INFO:src.nlu.extract:NLU source=llm (LIST_DISPUTES)
+INFO:src.response.generate:Reply source=llm (LIST_DISPUTES)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (RESOLVE_DISPUTE)
+INFO:src.response.generate:Prompt source=llm (confirm)
+INFO:src.response.generate:Reply source=llm (RESOLVE_DISPUTE)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (LIST_DISPUTES)
+INFO:src.response.generate:Reply source=llm (LIST_DISPUTES)
+INFO:src.nlu.extract:NLU source=llm (LIST_DISPUTES)
+INFO:src.response.generate:Reply source=llm (LIST_DISPUTES)
+INFO:src.nlu.extract:NLU source=llm (LIST_DISPUTES)
+INFO:src.response.generate:Reply source=llm (LIST_DISPUTES)
+INFO:src.nlu.extract:NLU source=llm (LIST_DISPUTES)
+INFO:src.response.generate:Reply source=llm (LIST_DISPUTES)
+INFO:src.nlu.extract:NLU source=llm (RAISE_DISPUTE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 178, 7; names not in the facts: Data Capitals, Mumbai, NLP Super Agents; the reply does not ask the user to say yes
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RAISE_DISPUTE)
+INFO:src.nlu.extract:NLU source=llm (LIST_DISPUTES)
+INFO:src.response.generate:Reply source=llm (LIST_DISPUTES)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (RESOLVE_DISPUTE)
+INFO:src.response.generate:Prompt source=llm (confirm)
+INFO:src.response.generate:Reply source=llm (RESOLVE_DISPUTE)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (LIST_DISPUTES)
+INFO:src.response.generate:Reply source=llm (LIST_DISPUTES)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (VIEW_STANDINGS)
+INFO:src.response.generate:Reply source=llm (VIEW_STANDINGS)
+INFO:src.nlu.extract:NLU source=llm (LIST_TEAM_MATCHES)
+INFO:src.response.generate:Reply source=llm (LIST_TEAM_MATCHES)
+INFO:src.nlu.extract:NLU source=llm (RECORD_SCORE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: names not in the facts: Ops Royals
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RECORD_SCORE)
+INFO:src.nlu.extract:NLU source=llm (RAISE_DISPUTE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 178; names not in the facts: Ops Royals
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RAISE_DISPUTE)
+INFO:src.nlu.extract:NLU source=llm (LIST_DISPUTES)
+INFO:src.response.generate:Reply source=llm (LIST_DISPUTES)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: the model judged the message out of scope
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+WARNING:src.response.generate:Reply guard rejected the unknown prompt: numbers not in the facts: 4
+INFO:src.response.generate:Prompt source=template (unknown): guard rejected LLM reply
+WARNING:src.nlu.extract:LLM extraction failed, using rules: unexpected argument 'match_id' for VIEW_STANDINGS
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+WARNING:src.response.generate:Reply guard rejected the unknown prompt: numbers not in the facts: 4
+INFO:src.response.generate:Prompt source=template (unknown): guard rejected LLM reply
+INFO:src.nlu.extract:NLU source=llm (MATCH_DETAILS)
+INFO:src.response.generate:Reply source=llm (MATCH_DETAILS)
+INFO:src.nlu.extract:NLU source=llm (RESOLVE_DISPUTE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: names not in the facts: Ops Royals
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+WARNING:src.response.generate:Reply guard rejected the LLM reply: numbers not in the tool result: 4
+INFO:src.response.generate:Reply source=template (RESOLVE_DISPUTE): guard rejected LLM reply
+INFO:src.nlu.extract:NLU source=llm (MATCH_DETAILS)
+INFO:src.response.generate:Reply source=llm (MATCH_DETAILS)
+INFO:src.nlu.extract:NLU source=llm (MATCH_DETAILS)
+INFO:src.response.generate:Reply source=llm (MATCH_DETAILS)
+INFO:src.nlu.extract:NLU source=llm (RAISE_DISPUTE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: numbers not in the facts: 178, 198; names not in the facts: Ops Royals
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RAISE_DISPUTE)
+INFO:src.nlu.extract:NLU source=llm (RECORD_SCORE)
+WARNING:src.response.generate:Reply guard rejected the confirm prompt: names not in the facts: Ops Royals; the reply does not ask the user to say yes; details missing from the confirmation: 4
+INFO:src.response.generate:Prompt source=template (confirm): guard rejected LLM reply
+INFO:src.response.generate:Reply source=llm (RECORD_SCORE)
+WARNING:src.nlu.extract:LLM extraction failed, using rules: unexpected argument 'team_b_score' for RESOLVE_DISPUTE
+INFO:src.nlu.extract:NLU source=rules: LLM failed
+INFO:src.response.generate:Prompt source=llm (clarify)
+INFO:src.nlu.extract:NLU source=llm (RESOLVE_DISPUTE)
+INFO:src.response.generate:Prompt source=llm (confirm)
+INFO:src.response.generate:Reply source=llm (RESOLVE_DISPUTE)
+INFO:src.nlu.extract:NLU source=llm (MATCH_DETAILS)
+INFO:src.response.generate:Reply source=llm (MATCH_DETAILS)
