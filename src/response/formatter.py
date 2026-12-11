@@ -20,8 +20,8 @@ STATUS_ICONS = {
 def _match_line(match: dict) -> str:
     line = (
         f"- Match {match['match_id']}: {match['team_a']} vs {match['team_b']}"
-        f", Day {match['match_day']} at {match['slot_start']}"
-        f", {match['pitch']} ({match['status']})"
+        f" on Day {match['match_day']} at {match['slot_start']}"
+        f" on pitch {match['pitch']} ({match['status'].lower()})"
     )
 
     if match.get("team_a_score") is not None:
@@ -35,7 +35,7 @@ def _format_conflicts(data: dict) -> str:
 
     for conflict in data.get("conflicts", []):
         if conflict["type"] == "TEAM_CONFLICT":
-            lines.append(f"- {conflict['team']} already plays "
+            lines.append(f"- {conflict['team']} already has a match then "
                          f"(match {conflict['conflicting_match_id']})")
         elif conflict["type"] == "PITCH_CONFLICT":
             lines.append(f"- {conflict['pitch']} is already booked "
@@ -44,10 +44,13 @@ def _format_conflicts(data: dict) -> str:
             lines.append(f"- {conflict['pitch']} is under maintenance "
                          f"on Day {conflict['day']}")
 
+    if lines:
+        lines.insert(0, "Here's what is in the way:")
+
     alternatives = data.get("alternatives", [])
 
     if alternatives:
-        lines.append("Alternatives:")
+        lines.append("\nAlternatives that should work instead:")
         lines += [
             f"- {a['pitch']}, Day {a['day']} at {a['slot_start']}"
             for a in alternatives
@@ -58,16 +61,22 @@ def _format_conflicts(data: dict) -> str:
 
 def _format_data(intent: str, data) -> str:
     if intent == "LIST_TEAM_MATCHES":
-        return "\n".join(_match_line(m) for m in data["matches"])
+        if not data["matches"]:
+            return ""
+
+        return "Here is what I found:\n" + "\n".join(
+            _match_line(m) for m in data["matches"]
+        )
 
     if intent == "CHECK_PITCH_AVAILABILITY":
-        return "\n".join(
-            f"- {pitch}: " + (", ".join(slots) if slots else "no free slot")
+        return "Free start times:\n" + "\n".join(
+            f"- {pitch}: " + (", ".join(slots) if slots else "fully booked")
             for pitch, slots in data["pitches"].items()
         )
 
     if intent == "VIEW_STANDINGS":
-        lines = ["| # | Team | P | W | D | L | Diff | Pts |",
+        lines = ["Here are the current standings:\n",
+                 "| # | Team | P | W | D | L | Diff | Pts |",
                  "|---|------|---|---|---|---|------|-----|"]
 
         for t in data:

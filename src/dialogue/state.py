@@ -18,7 +18,7 @@ class ConversationState:
 
         self.conversation_history = []
 
-        self.role = "spectator"
+        self.role = "administrator"
 
         self.pending_action = None
 

@@ -91,6 +91,8 @@ def generate_reply(
     template = template or format_result(intent, result)
 
     if os.getenv("RESPONSE_MODE", "template").lower() != "llm":
+        logger.info("Reply source=template (%s): RESPONSE_MODE is not llm",
+                    intent)
         return template, "template"
 
     try:
@@ -98,6 +100,7 @@ def generate_reply(
 
     except Exception as error:  # model not available: use the template
         logger.warning("LLM reply failed, using template: %s", error)
+        logger.info("Reply source=template (%s): LLM failed", intent)
         return template, "template"
 
     problems = check_reply(reply, result)
@@ -105,8 +108,11 @@ def generate_reply(
     if problems:
         logger.warning("Reply guard rejected the LLM reply: %s",
                        "; ".join(problems))
+        logger.info("Reply source=template (%s): guard rejected LLM reply",
+                    intent)
         return template, "template"
 
+    logger.info("Reply source=llm (%s)", intent)
     return reply, "llm"
 
 
@@ -158,6 +164,8 @@ def generate_prompt(
     """
 
     if os.getenv("RESPONSE_MODE", "template").lower() != "llm":
+        logger.info("Prompt source=template (%s): RESPONSE_MODE is not llm",
+                    kind)
         return template, "template"
 
     try:
@@ -165,6 +173,7 @@ def generate_prompt(
 
     except Exception as error:
         logger.warning("LLM %s prompt failed, using template: %s", kind, error)
+        logger.info("Prompt source=template (%s): LLM failed", kind)
         return template, "template"
 
     problems = check_prompt(reply, kind, facts)
@@ -172,8 +181,11 @@ def generate_prompt(
     if problems:
         logger.warning("Reply guard rejected the %s prompt: %s",
                        kind, "; ".join(problems))
+        logger.info("Prompt source=template (%s): guard rejected LLM reply",
+                    kind)
         return template, "template"
 
+    logger.info("Prompt source=llm (%s)", kind)
     return reply, "llm"
 
 

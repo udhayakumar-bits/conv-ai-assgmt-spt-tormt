@@ -1,3 +1,4 @@
+import logging
 import sys
 from pathlib import Path
 
@@ -10,6 +11,9 @@ from src.db.repo import DB_PATH, initialize_database
 from src.dialogue.manager import process_message
 from src.dialogue.state import ConversationState
 from src.tools.validator import ROLES, START_DATE
+
+
+logging.basicConfig(level=logging.INFO)
 
 
 # --------------------------------
@@ -81,10 +85,16 @@ user_message = st.chat_input("Type your message here...")
 
 if user_message:
 
-    result = process_message(
-        conversation,
-        user_message
-    )
+    # Show the user's message right away, with a spinner while we wait
+    with st.chat_message("user"):
+        st.write(user_message)
+
+    with st.chat_message("assistant"):
+        with st.spinner("Thinking..."):
+            result = process_message(
+                conversation,
+                user_message
+            )
 
     st.rerun()
 

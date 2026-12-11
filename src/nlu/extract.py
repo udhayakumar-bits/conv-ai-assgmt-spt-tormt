@@ -284,8 +284,11 @@ def _extract_with_llm(
 
     try:
         name, args = call_llm(user_message, current_intent, last_entities)
-        return validate_call(name, args)
+        result = validate_call(name, args)
+        logger.info("NLU source=llm (%s)", result[0])
+        return result
 
     except Exception as error:  # model missing, bad output: use rules
         logger.warning("LLM extraction failed, using rules: %s", error)
+        logger.info("NLU source=rules: LLM failed")
         return None
