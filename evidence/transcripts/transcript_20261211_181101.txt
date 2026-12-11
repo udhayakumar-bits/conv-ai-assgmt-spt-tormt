@@ -1,0 +1,67 @@
+You: Give me the details for Match 4
+
+Assistant: - **Match ID:** 4
+- **Day:** 5
+- **Time:** 10:00
+- **Teams:** Math Titans vs Ops Royals
+- **Pitch:** Delhi
+- **Scores:** Math Titans 189, Ops Royals 198
+- **Status:** Completed
+
+Dispute Resolved: Ops Royals' score was updated from 178 to 198.
+
+You: I want to raise a score dispute for the Ops Royals match. Ops Royals actually scored 178 runs, but the system incorrectly recorded their score as 198. Please log this dispute and hold standings finalization.
+
+Assistant: Raise a dispute on match 4. Reply yes to confirm or no to cancel.
+
+You: yes
+
+Assistant: - Dispute raised successfully for match 4.
+- Dispute ID: 4
+- Match ID: 4
+- Raised by: administrator
+- Description: Ops Royals actually scored 178 runs, but the system incorrectly recorded their score as 198.
+- Status: OPEN
+
+You: Update the score for the Ops Royals match: change Ops Royals' total from 198 to 178 runs and recalculate the match result and points.
+
+Assistant: Record 178-198 for match 4. Reply yes to confirm or no to cancel.
+
+You: yes
+
+Assistant: FAILED: Cannot record a score for a DISPUTED match.
+
+You: Resolve the dispute by updating the score for the Ops Royals match: change Ops Royals' total from 198 to 178 runs and recalculate the match result and points.
+
+Assistant: Could you provide the match ID for the Ops Royals match?
+
+You: 4 
+
+Assistant: The dispute regarding match 4 will be resolved. Please confirm by replying yes if you want to proceed, or no to cancel.
+
+You: yes
+
+Assistant: - Match 4 dispute resolved successfully.
+- Status: RESOLVED
+
+You: Give me the details for Match Id 4
+
+Assistant: - **Match ID:** 4
+- **Day:** 5
+- **Time:** 10:00
+- **Teams:**
+  - **Team A:** Math Titans
+  - **Team B:** Ops Royals
+- **Score:**
+  - **Team A Score:** 189
+  - **Team B Score:** 178
+- **Pitch:** Delhi
+- **Status:** COMPLETED
+
+Disputes:
+- **Dispute ID:** 3
+  - **Description:** Raise a dispute, Ops Royals scored only 178.
+  - **Resolution:** Update the Ops Royals Score and close the dispute
+- **Dispute ID:** 4
+  - **Description:** I want to raise a score dispute for the Ops Royals match. Ops Royals actually scored 178 runs, but the system incorrectly recorded their score as 198. Please log this dispute and hold standings finalization.
+  - **Resolution:** Update the Ops Royals Score and close the dispute

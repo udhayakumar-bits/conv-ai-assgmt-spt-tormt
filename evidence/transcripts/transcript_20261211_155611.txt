@@ -1,0 +1,24 @@
+You: Schedule Math Titans vs. Python Challengers
+
+Assistant: Which day (Day 1 to Day 60) should I use?
+
+You: Day 15
+
+Assistant: What time should the match start?
+
+You: 8 PM 
+
+Assistant: Which pitch should I book (Mumbai, Hyderabad, Delhi, Chennai or Bangalore)?
+
+You: Chennai
+
+Assistant: The match between Math Titans and Python Challengers is scheduled at Chennai on Day 15 at 20:00. Please confirm by replying yes or no to cancel.
+
+You: yes
+
+Assistant: - Match ID: 9
+- Team A: Math Titans
+- Team B: Python Challengers
+- Pitch: Chennai
+- Match Day: 15
+- Slot Start: 20:00

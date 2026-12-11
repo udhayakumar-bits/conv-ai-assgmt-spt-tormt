@@ -1,0 +1,5 @@
+You: What matches does Vision Indians have?
+
+Assistant: - Match ID: 2, Day: 2, Time: 10:00, Team: Vision Indians vs Audio Risers, Pitch: Mumbai
+- Match ID: 1, Day: 6, Time: 20:00, Team: Audio Risers vs Vision Indians, Pitch: Hyderabad
+- Match ID: 5, Day: 8, Time: 16:00, Team: Python Challengers vs Vision Indians, Pitch: Hyderabad

@@ -1,0 +1,13 @@
+You: Give me the list of matches for Vision Indians
+
+Assistant: - Match 2: Day 2, 10:00, Pitch: Mumbai
+- Match 6: Day 6, 20:00, Pitch: Hyderabad
+- Match 8: Day 8, 16:00, Pitch: Hyderabad
+
+You: Give the list of matches in Hyderabad
+
+Assistant: - Match ID: 3, Match Day: 2, Slot Start: 14:00, Team A: NLP Super Agents, Team B: Data Capitals, Pitch: Hyderabad
+- Match ID: 1, Match Day: 6, Slot Start: 20:00, Team A: Audio Risers, Team B: Vision Indians, Pitch: Hyderabad
+- Match ID: 5, Match Day: 8, Slot Start: 16:00, Team A: Python Challengers, Team B: Vision Indians, Pitch: Hyderabad
+- Match ID: 7, Match Day: 18, Slot Start: 14:00, Team A: Data Capitals, Team B: Math Titans, Pitch: Chennai
+- Match ID: 8, Match Day: 22, Slot Start: 10:00, Team A: Ops Royals, Team B: Python Challengers, Pitch: Delhi

@@ -1,0 +1,29 @@
+You: Schedule Python Challengers vs. Data Capitals on Day 18 at 2:00 PM in Mumbai.
+
+Assistant: Schedule Python Challengers vs Data Capitals at Mumbai on Day 18 at 14:00. Reply yes to confirm or no to cancel.
+
+You: yes
+
+Assistant: - Status: FAILED
+- Reason: Mumbai on Day 18 at 14:00 has scheduling conflicts.
+- Alternatives:
+  - Pitch: Mumbai, Day: 18, Time: 16:00
+  - Pitch: Mumbai, Day: 18, Time: 18:00
+  - Pitch: Mumbai, Day: 18, Time: 20:00
+
+You: Pitch: Mumbai, Day: 18, Time: 18:00
+
+Assistant: I'm sorry, I couldn't understand your request. Could you rephrase it?
+
+You: Schedule Python Challengers vs. Data Capitals on Day 18 at 6:00 PM in Mumbai.
+
+Assistant: Schedule Python Challengers vs Data Capitals at Mumbai on Day 18 at 18:00. Reply yes to confirm or no to cancel.
+
+You: yes
+
+Assistant: - Match ID: 10
+- Team A: Python Challengers
+- Team B: Data Capitals
+- Pitch: Mumbai
+- Match Day: 18
+- Slot Start: 18:00

@@ -1,0 +1,9 @@
+You: Which pitches are free on Day 5?
+
+Assistant: Here are the pitches available on Day 5:
+
+- **Mumbai**: 08:00, 10:00, 12:00, 14:00, 16:00, 18:00
+- **Hyderabad**: 08:00, 10:00, 12:00, 14:00, 16:00, 18:00
+- **Delhi**: 08:00, 12:00, 14:00, 16:00, 18:00
+- **Chennai**: 08:00, 10:00, 12:00, 14:00, 16:00, 18:00
+- **Bangalore**: 08:00, 10:00, 12:00, 14:00, 16:00, 18:00

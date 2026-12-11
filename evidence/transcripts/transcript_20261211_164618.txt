@@ -1,0 +1,55 @@
+You: Give list of Matches for Audio Risers
+
+Assistant: Here are your matches:
+
+- **Match ID: 2**
+  - **Day: 2**
+  - **Time: 10:00**
+  - **Pitch: Mumbai**
+  - **Opponent: Vision Indians**
+
+- **Match ID: 1**
+  - **Day: 6**
+  - **Time: 20:00**
+  - **Pitch: Hyderabad**
+  - **Opponent: Vision Indians**
+
+- **Match ID: 6**
+  - **Day: 14**
+  - **Time: 10:00**
+  - **Pitch: Bangalore**
+  - **Opponent: NLP Super Agents**
+
+You: Move the Match ID 1 to Bangalore on Day 6 at 8 PM 
+
+Assistant: Move match 1 to Day 6 at 20:00. Reply yes to confirm or no to cancel.
+
+You: yes
+
+Assistant: - Match ID: 1
+- Pitch: Bangalore
+- Match Day: 6
+- Time: 20:00
+- Status: SUCCESS
+
+You: Give list of Matches for Audio Risers
+
+Assistant: Here are your matches:
+
+- **Match ID: 2**
+  - **Day: 2**
+  - **Time: 10:00**
+  - **Pitch: Mumbai**
+  - **Opponent: Vision Indians**
+
+- **Match ID: 1**
+  - **Day: 6**
+  - **Time: 20:00**
+  - **Pitch: Bangalore**
+  - **Opponent: Vision Indians**
+
+- **Match ID: 6**
+  - **Day: 14**
+  - **Time: 10:00**
+  - **Pitch: Bangalore**
+  - **Opponent: NLP Super Agents**

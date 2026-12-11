@@ -1,0 +1,12 @@
+You: we are raising a score dispute on Match #2 (NLP Super Agents vs. Data Capitals in Mumbai) because a boundary four in the final over was mistakenly recorded as a single, which makes our actual total 178/7 instead of a tie.
+
+Assistant: Raise a dispute on match 2. Reply yes to confirm or no to cancel.
+
+You: yes
+
+Assistant: - Dispute ID: 1
+- Match ID: 2
+- Raised by: administrator
+- Description: we are raising a score dispute on Match #2 (NLP Super Agents vs. Data Capitals in Mumbai) because a boundary four in the final over was mistakenly recorded as a single, which makes our actual total 178/7 instead of a tie.
+- Status: OPEN
+- Resolved at: Not yet

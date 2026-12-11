@@ -1,0 +1,22 @@
+You: Update the score for Match Id 4,  Math Titans scored 189 and Ops Royals scored 198, and Ops Royals won the match
+
+Assistant: Record 189-198 for match 4. Reply yes to confirm or no to cancel.
+
+You: yes
+
+Assistant: - Match ID: 4
+- Team A Score: 189
+- Team B Score: 198
+- Status: SUCCESS
+
+You: Raise a dispute, Ops Royals scored only 178.
+
+Assistant: Raise a dispute on match 4. Reply yes to confirm or no to cancel.
+
+You: yes
+
+Assistant: - Dispute raised successfully for match 4.
+- Dispute ID: 3
+- Raised by: administrator
+- Description: Ops Royals scored only 178.
+- Status: OPEN

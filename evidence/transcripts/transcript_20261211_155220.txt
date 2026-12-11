@@ -1,0 +1,17 @@
+You: Give me list of teams
+
+Assistant: - Vision Indians
+- Audio Risers
+- NLP Super Agents
+- Data Capitals
+- Math Titans
+- Ops Royals
+- Python Challengers
+
+You: Give me the list of pitches
+
+Assistant: - Mumbai
+- Hyderabad
+- Delhi
+- Chennai
+- Bangalore

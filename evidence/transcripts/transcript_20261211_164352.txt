@@ -1,0 +1,16 @@
+You: Schedule NLP Super Agents vs. Data Capitals on Day 2 at 2:00 PM in Mumbai.
+
+Assistant: Schedule NLP Super Agents vs Data Capitals at Mumbai on Day 2 at 14:00. Reply yes to confirm or no to cancel.
+
+You: yes
+
+Assistant: ❌ Mumbai on Day 2 at 14:00 has scheduling conflicts.
+
+Here's what is in the way:
+- Data Capitals already has a match then (match 3)
+- NLP Super Agents already has a match then (match 3)
+
+Alternatives that should work instead:
+- Mumbai, Day 2 at 16:00
+- Mumbai, Day 2 at 18:00
+- Mumbai, Day 2 at 20:00
