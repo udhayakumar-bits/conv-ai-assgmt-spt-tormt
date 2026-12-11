@@ -183,3 +183,8 @@ def test_formatter_matches_status():
 
     assert "✅" in ok and "Match scheduled successfully" in ok
     assert "❌" in bad and "Delhi is already booked" in bad
+
+
+def test_list_teams_intent():
+    assert identify_intent("Give me the list of teams") == "LIST_TEAMS"
+    assert identify_intent("Show me matches for Math Titans") == "LIST_TEAM_MATCHES"

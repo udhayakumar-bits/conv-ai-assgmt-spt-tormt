@@ -55,7 +55,10 @@ PARAMETERS = {
 # intent -> (description, parameters)
 INTENT_TOOLS = {
     "LIST_TEAM_MATCHES": (
-        "List the matches of one team.", ["team"]),
+        "List scheduled matches: one team's matches if a team is given, "
+        "otherwise all matches. Not a list of teams.", ["team"]),
+    "LIST_TEAMS": (
+        "List every team in the tournament.", []),
     "CHECK_PITCH_AVAILABILITY": (
         "Show which pitches are free on a given day.", ["day"]),
     "SCHEDULE_MATCH": (
@@ -97,6 +100,10 @@ SYSTEM_INSTRUCTION = (
     '{"intent": "SCHEDULE_MATCH", "team_a": "Data Capitals", '
     '"team_b": "Ops Royals", "day": "Day 5", "start_time": "10:00", '
     '"pitch": "Delhi"}\n'
+    'Message: Give me the list of matches\n'
+    '{"intent": "LIST_TEAM_MATCHES"}\n'
+    'Message: Give me the list of teams\n'
+    '{"intent": "LIST_TEAMS"}\n'
     'Message: Record 3-1 for match 14\n'
     '{"intent": "RECORD_SCORE", "match_id": 14, "team_a_score": 3, '
     '"team_b_score": 1}\n'

@@ -22,9 +22,7 @@ from src.tools.validator import START_DATE
 
 REQUIRED_ENTITIES = {
 
-    "LIST_TEAM_MATCHES": [
-        "team"
-    ],
+    "LIST_TEAM_MATCHES": [],
 
     "CHECK_PITCH_AVAILABILITY": [
         "day"
@@ -55,6 +53,8 @@ REQUIRED_ENTITIES = {
     "RESOLVE_DISPUTE": [
         "match_id"
     ],
+
+    "LIST_TEAMS": [],
 
     "VIEW_STANDINGS": []
 }
@@ -228,7 +228,10 @@ def _run_tool(request: BackendRequest, role: str) -> ToolResult:
     entities = request["entities"]
 
     if intent == "LIST_TEAM_MATCHES":
-        return scheduling.get_schedule(team_name=entities["team"])
+        return scheduling.get_schedule(team_name=entities.get("team"))
+
+    if intent == "LIST_TEAMS":
+        return scheduling.list_teams()
 
     if intent == "CHECK_PITCH_AVAILABILITY":
         return scheduling.pitch_availability(entities["day_number"])
@@ -315,6 +318,7 @@ def _describe(request: BackendRequest) -> str:
 # --------------------------------
 
 CAPABILITIES = [
+    "list the teams",
     "list a team's matches",
     "show which pitches are free on a day",
     "schedule or reschedule a match",

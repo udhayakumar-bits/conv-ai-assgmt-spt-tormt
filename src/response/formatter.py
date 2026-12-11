@@ -68,6 +68,9 @@ def _format_data(intent: str, data) -> str:
             _match_line(m) for m in data["matches"]
         )
 
+    if intent == "LIST_TEAMS":
+        return "\n".join(f"- {team}" for team in data["teams"])
+
     if intent == "CHECK_PITCH_AVAILABILITY":
         return "Free start times:\n" + "\n".join(
             f"- {pitch}: " + (", ".join(slots) if slots else "fully booked")

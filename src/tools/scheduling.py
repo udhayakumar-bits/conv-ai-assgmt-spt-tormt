@@ -79,6 +79,16 @@ def _conflict_result(conflicts, alternatives, pitch, day, slot_start):
 # UC1 / UC2
 # --------------------------------
 
+def list_teams(connection=None) -> ToolResult:
+    """UC0: every team in the tournament."""
+
+    teams = _names(repo.get_teams(connection), "team_name")
+
+    return ToolResult.success(
+        f"There are {len(teams)} teams.", {"teams": teams}
+    )
+
+
 def get_schedule(
     team_name: str | None = None,
     day: int | None = None,

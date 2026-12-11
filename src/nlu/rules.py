@@ -48,6 +48,13 @@ INTENT_PATTERNS = {
         r"\b(matches|fixtures|games)\s+(for|of)\b"
     ],
 
+    "LIST_TEAMS": [
+        r"\b(list|show|give|view|see|display|get|name|what|which|who)\b.*"
+        r"\b(teams|squads)\b",
+        r"\b(all|registered|participating)\s+(teams|squads)\b",
+        r"^\s*teams\s*\??\s*$"
+    ],
+
     "SCHEDULE_MATCH": [
         r"\b(schedule|book|arrange|create)\b",
         r"\bset up\b.*\b(match|game)\b"

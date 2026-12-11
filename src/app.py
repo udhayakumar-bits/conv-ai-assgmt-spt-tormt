@@ -1,5 +1,6 @@
 import logging
 import sys
+from datetime import datetime
 from pathlib import Path
 
 # `streamlit run src/app.py` puts src/ on the path, not the repo root.
@@ -65,6 +66,18 @@ st.sidebar.selectbox(
 conversation.role = st.session_state.role
 
 st.sidebar.caption(f"Day 1 = {START_DATE.isoformat()} (all times IST)")
+
+if conversation.conversation_history:
+    transcript = "\n\n".join(
+        f"{'You' if m['role'] == 'user' else 'Assistant'}: {m['message']}"
+        for m in conversation.conversation_history
+    )
+    st.sidebar.download_button(
+        "Download transcript",
+        data=transcript,
+        file_name=f"transcript_{datetime.now():%Y%m%d_%H%M%S}.txt",
+        mime="text/plain"
+    )
 
 for message in conversation.conversation_history:
 
