@@ -191,3 +191,4 @@ def finalize_score(match_id, connection=None):
 
     except sqlite3.Error as error:
         return _result("error", f"Database error: {error}")
+        
