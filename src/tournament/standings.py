@@ -126,3 +126,4 @@ def calculate_standings(connection=None):
 
     except sqlite3.Error as error:
         return _result("error", f"Database error: {error}")
+        
